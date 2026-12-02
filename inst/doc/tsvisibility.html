@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Visibility graphs and partial visibility curves with tsvisibility</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Visibility graphs and partial visibility
+curves with tsvisibility</h1>
+
+
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(tsvisibility)</span></code></pre></div>
+<div id="from-a-time-series-to-a-graph" class="section level2">
+<h2>1. From a time series to a graph</h2>
+<p>The <em>natural visibility</em> algorithm links two observations when
+the straight line joining them passes above all the observations in
+between; the <em>horizontal visibility</em> algorithm links them when
+every observation in between is lower than both.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="dv">9</span>, <span class="dv">2</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">3</span>, <span class="dv">5</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>g_nat <span class="ot">&lt;-</span> <span class="fu">vgraph</span>(x, <span class="at">type =</span> <span class="st">&quot;natural&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>g_hor <span class="ot">&lt;-</span> <span class="fu">vgraph</span>(x, <span class="at">type =</span> <span class="st">&quot;horizontal&quot;</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>g_nat</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; Natural visibility graph: 11 nodes, 19 links, mean degree 3.4545</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>g_hor</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; Horizontal visibility graph: 11 nodes, 14 links, mean degree 2.5455</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="fu">head</span>(g_hor<span class="sc">$</span>edges)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;      from to</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; [1,]    1  2</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; [2,]    1  3</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; [3,]    2  3</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; [4,]    3  4</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; [5,]    3  5</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; [6,]    4  5</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">plot</span>(g_nat)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="fu">plot</span>(g_hor)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">par</span>(op)</span></code></pre></div>
+<p>The adjacency matrix can be dense or sparse, and the graph can be
+converted to <code>igraph</code> to use any network measure:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">visibility_matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; [1,]    0    1    0    0    0</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; [2,]    1    0    1    1    0</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; [3,]    0    1    0    1    0</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; [4,]    0    1    1    0    1</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; [5,]    0    0    0    1    0</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">requireNamespace</span>(<span class="st">&quot;igraph&quot;</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) {</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  ig <span class="ot">&lt;-</span> <span class="fu">vgraph_to_igraph</span>(<span class="fu">runif</span>(<span class="dv">200</span>))</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">clustering =</span> igraph<span class="sc">::</span><span class="fu">transitivity</span>(ig, <span class="at">type =</span> <span class="st">&quot;global&quot;</span>),</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    <span class="at">mean_distance =</span> igraph<span class="sc">::</span><span class="fu">mean_distance</span>(ig))</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>}</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;    clustering mean_distance </span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt;     0.3510436     5.7420603</span></span></code></pre></div>
+</div>
+<div id="classical-exact-results" class="section level2">
+<h2>2. Classical exact results</h2>
+<p>For an uncorrelated series the degree distribution of the horizontal
+visibility graph is <span class="math inline">\(P(k) = \frac13
+(2/3)^{k-2}\)</span> and its mean degree is 4.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>u <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">10000</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">degree_distribution</span>(u)</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">cbind</span>(d, <span class="at">theory =</span> <span class="fu">hvg_degree_iid</span>(d<span class="sc">$</span>k)))</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;   k count      p     theory</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 1 1     1 0.0001 0.00000000</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 2 2  3357 0.3357 0.33333333</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 3 3  2224 0.2224 0.22222222</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 4 4  1446 0.1446 0.14814815</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 5 5   961 0.0961 0.09876543</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; 6 6   675 0.0675 0.06584362</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="fu">hvg_lambda</span>(u, <span class="at">kmax =</span> <span class="dv">12</span>)<span class="sc">$</span>lambda   <span class="co"># log(3/2) = 0.405</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; [1] 0.3969659</span></span></code></pre></div>
+<p>Chaotic series have <span class="math inline">\(\lambda &lt;
+\log(3/2)\)</span> and are time irreversible:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">logistic_series</span>(<span class="at">r =</span> <span class="dv">4</span>, <span class="at">n =</span> <span class="dv">10000</span>, <span class="at">x0 =</span> <span class="fl">0.2</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">hvg_lambda</span>(z, <span class="at">kmax =</span> <span class="dv">12</span>)<span class="sc">$</span>lambda</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.3699599</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="fu">visibility_irreversibility</span>(u)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; [1] 0.0009224551</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">visibility_irreversibility</span>(z)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; [1] 0.3387267</span></span></code></pre></div>
+<p>Periodic orbits of the period-doubling cascade give <em>Feigenbaum
+graphs</em>, whose degree distribution is known exactly:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>p8 <span class="ot">&lt;-</span> <span class="fu">logistic_series</span>(<span class="fu">logistic_superstable</span>(<span class="dv">3</span>), <span class="dv">800</span>, <span class="at">x0 =</span> <span class="fl">0.3</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">merge</span>(<span class="fu">degree_distribution</span>(p8), <span class="fu">feigenbaum_degree_distribution</span>(<span class="dv">3</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>      <span class="at">by =</span> <span class="st">&quot;k&quot;</span>, <span class="at">suffixes =</span> <span class="fu">c</span>(<span class="st">&quot;_empirical&quot;</span>, <span class="st">&quot;_theory&quot;</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;   k count p_empirical p_theory</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt; 1 2   399     0.49875    0.500</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt; 2 4   199     0.24875    0.250</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 3 6   100     0.12500    0.125</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 4 8    98     0.12250    0.125</span></span></code></pre></div>
+</div>
+<div id="basins-of-visibility" class="section level2">
+<h2>3. Basins of visibility</h2>
+<p>The basin of visibility of a point is the set of points that it sees
+(itself included); the basin of a set of points is the union of their
+basins.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">logistic_series</span>(<span class="fu">logistic_superstable</span>(<span class="dv">1</span>), <span class="dv">24</span>, <span class="at">x0 =</span> <span class="fl">0.3</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">visibility_distribution</span>(y)     <span class="co"># half of the points see 3, half see 5</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="co">#&gt;   visibility count   fraction</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; 1          2     1 0.04166667</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt; 2          3    12 0.50000000</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; 3          4     1 0.04166667</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 4          5    10 0.41666667</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">basin_set</span>(y, <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">8</span>))</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt;  [1]  TRUE  TRUE  TRUE FALSE FALSE FALSE  TRUE  TRUE  TRUE FALSE FALSE FALSE</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; [13] FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="fu">visibility_set</span>(y, <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">8</span>))</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt; [1] 6</span></span></code></pre></div>
+</div>
+<div id="total-visibility-and-partial-visibility-curve" class="section level2">
+<h2>4. Total visibility and partial visibility curve</h2>
+<p>The <em>total visibility number</em> is the smallest fraction of
+points whose basins cover the whole series. The <em>partial visibility
+curve</em> gives, for each fraction <span class="math inline">\(\mu =
+m/n\)</span> of chosen points, the largest fraction <span class="math inline">\(\nu\)</span> of the series that they can see (Nuño
+and Muñoz, 2020).</p>
+<p>Three solvers are available: a genetic algorithm (<code>&quot;ga&quot;</code>,
+used in the original paper), a fast greedy heuristic
+(<code>&quot;greedy&quot;</code>) and an exact integer linear programming
+formulation (<code>&quot;exact&quot;</code>, requires
+<strong>lpSolve</strong>).</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>y4 <span class="ot">&lt;-</span> <span class="fu">logistic_series</span>(<span class="fu">logistic_superstable</span>(<span class="dv">2</span>), <span class="dv">48</span>, <span class="at">x0 =</span> <span class="fl">0.3</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>cg <span class="ot">&lt;-</span> <span class="fu">partial_visibility_curve</span>(y4, <span class="at">method =</span> <span class="st">&quot;greedy&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">total_visibility</span>(y4, <span class="at">method =</span> <span class="st">&quot;greedy&quot;</span>)<span class="sc">$</span>fraction</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt; [1] 0.2708333</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>ce <span class="ot">&lt;-</span> <span class="fu">partial_visibility_curve</span>(y4, <span class="at">method =</span> <span class="st">&quot;exact&quot;</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="fu">total_visibility</span>(y4, <span class="at">method =</span> <span class="st">&quot;exact&quot;</span>)<span class="sc">$</span>fraction   <span class="co"># 1/4</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; [1] 0.25</span></span></code></pre></div>
+<p>The exact curves of the periodic series coincide with the analytical
+<span class="math inline">\(k\)</span>-polygonals of the paper:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="fu">plot</span>(ce, <span class="at">main =</span> <span class="st">&quot;Period 4 (k = 2)&quot;</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="fu">lines</span>(<span class="fu">pvc_theoretical</span>(<span class="dv">2</span>), <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="fu">lines</span>(cg, <span class="at">col =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomright&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;exact&quot;</span>, <span class="st">&quot;theory&quot;</span>, <span class="st">&quot;greedy&quot;</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;black&quot;</span>, <span class="st">&quot;red&quot;</span>, <span class="st">&quot;blue&quot;</span>), <span class="at">lty =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">c</span>(<span class="at">exact =</span> <span class="fu">pvc_length</span>(ce), <span class="at">theory =</span> <span class="fu">pvc_theoretical_length</span>(<span class="dv">2</span>))</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="co">#&gt;   exact  theory </span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="co">#&gt; 1.04056 1.04056</span></span></code></pre></div>
+<p>The lengths of the <span class="math inline">\(k\)</span>-polygonals
+converge to the length of the partial visibility curve at the onset of
+chaos:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">pvc_theoretical_length</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="cn">Inf</span>))</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#&gt; [1] 1.036176 1.040560 1.041235 1.041382 1.041422 1.041433 1.041439</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="fu">pvc_theoretical_length</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="cn">Inf</span>), <span class="at">cascade =</span> <span class="st">&quot;period3&quot;</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; [1] 1.087247 1.088768 1.089057 1.089127 1.089147 1.089153 1.089157</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">pvc_theoretical</span>(<span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Feigenbaum cascade&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">8</span>) <span class="fu">lines</span>(<span class="fu">pvc_theoretical</span>(k), <span class="at">col =</span> k)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Lacasa, L. et al. (2008). From time series to complex networks: the
+visibility graph. <em>PNAS</em> 105, 4972–4975.</li>
+<li>Luque, B. et al. (2009). Horizontal visibility graphs: exact results
+for random time series. <em>Phys. Rev. E</em> 80, 046103.</li>
+<li>Luque, B. et al. (2011). Feigenbaum graphs: a complex network
+perspective of chaos. <em>PLoS ONE</em> 6, e22411.</li>
+<li>Nuño, J. C. and Muñoz, F. J. (2020). The partial visibility curve of
+the Feigenbaum cascade to chaos. <em>Chaos, Solitons &amp; Fractals</em>
+131, 109537.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

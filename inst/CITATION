@@ -1,0 +1,26 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{tsvisibility}: Visibility Graphs and Partial Visibility Curves of Time Series",
+  author = c(person("Francisco J.", "Muñoz"), person("Juan Carlos", "Nuño")),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  textVersion = paste0(
+    "Muñoz, F. J. and Nuño, J. C. (2026). tsvisibility: Visibility ",
+    "Graphs and Partial Visibility Curves of Time Series. ",
+    "R package version ", meta$Version, ".")
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "The partial visibility curve of the {F}eigenbaum cascade to chaos",
+  author = c(person("Juan Carlos", "Nuño"), person("Francisco J.", "Muñoz")),
+  journal = "Chaos, Solitons \\& Fractals",
+  year = "2020",
+  volume = "131",
+  pages = "109537",
+  doi = "10.1016/j.chaos.2019.109537",
+  textVersion = paste0(
+    "Nuño, J. C. and Muñoz, F. J. (2020). The partial visibility curve of ",
+    "the Feigenbaum cascade to chaos. Chaos, Solitons & Fractals, 131, ",
+    "109537. doi:10.1016/j.chaos.2019.109537")
+)

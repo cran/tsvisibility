@@ -1,0 +1,42 @@
+Package: tsvisibility
+Type: Package
+Title: Visibility Graphs and Partial Visibility Curves of Time Series
+Version: 0.1.0
+Authors@R: c(
+    person("Francisco J.", "Muñoz", email = "f.j.munoz.ortega@gmail.com",
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-0874-6275")),
+    person("Juan Carlos", "Nuño", email = "juancarlos.nuno@upm.es",
+           role = "aut")
+    )
+Description: Maps time series into complex networks with the natural
+    visibility algorithm of Lacasa et al. (2008) <doi:10.1073/pnas.0709247105>
+    and the horizontal visibility algorithm of Luque et al. (2009)
+    <doi:10.1103/PhysRevE.80.046103>, using fast exact algorithms. Provides
+    degree statistics, exact results for uncorrelated and periodic series,
+    Feigenbaum graphs (Luque et al., 2011) <doi:10.1371/journal.pone.0022411>,
+    time irreversibility, sequential visibility motifs and plotting tools.
+    It also implements the basins of visibility, the total visibility number
+    and the partial visibility curve of Nuño and Muñoz (2020)
+    <doi:10.1016/j.chaos.2019.109537>, computed with a genetic algorithm, a
+    greedy heuristic or an exact integer linear programming formulation,
+    together with the analytical partial visibility curves of the period
+    doubling cascades of the logistic map.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 3.5.0)
+Imports: graphics, stats
+Suggests: igraph, Matrix, lpSolve, knitr, rmarkdown, testthat (>=
+        3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Language: en-GB
+Config/roxygen2/version: 8.1.1
+NeedsCompilation: no
+Packaged: 2026-11-11 16:59:46 UTC; franj
+Author: Francisco J. Muñoz [aut, cre] (ORCID:
+    <https://orcid.org/0000-0002-0874-6275>),
+  Juan Carlos Nuño [aut]
+Maintainer: Francisco J. Muñoz <f.j.munoz.ortega@gmail.com>
+Repository: CRAN
+Date/Publication: 2026-12-02 12:50:02 UTC
